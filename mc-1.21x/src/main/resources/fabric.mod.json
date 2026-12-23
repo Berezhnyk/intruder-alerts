@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "intruderalerts",
+  "version": "${version}",
+  "name": "IntruderAlerts",
+  "description": "Alerts you when untrusted players enter your render distance. Manage your trust list, safe zones, and settings with /intruder.",
+  "authors": [],
+  "contact": {
+    "homepage": "https://github.com/Berezhnyk/intruder-alerts",
+    "sources": "https://github.com/Berezhnyk/intruder-alerts",
+    "issues": "https://github.com/Berezhnyk/intruder-alerts/issues"
+  },
+  "license": "Apache-2.0",
+  "icon": "assets/intruderalerts/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.intruderalerts.IntruderAlerts"
+    ],
+    "client": [
+      "com.intruderalerts.client.IntruderAlertsClient"
+    ],
+    "modmenu": [
+      "com.intruderalerts.client.ModMenuEntry"
+    ]
+  },
+  "mixins": [
+    "intruderalerts.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": ">=1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  },
+  "custom": {
+    "intruderalerts:telemetry": "Sends usage telemetry to PostHog by default, including your Minecraft nickname and world/server name. Opt out with /intruder telemetry off, or set telemetryEnabled=false in config/intruderalerts_telemetry.json."
+  }
+}

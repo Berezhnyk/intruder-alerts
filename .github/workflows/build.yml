@@ -1,0 +1,51 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Minecraft ${{ matrix.minecraft }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      # One broken version shouldn't hide the results of the others.
+      fail-fast: false
+      matrix:
+        include:
+          - { minecraft: '1.21.4', module: mc-1.21x, property: minecraft_version }
+          - { minecraft: '1.21.11', module: mc-1.21x, property: minecraft_version }
+          - { minecraft: '26.1.2', module: mc-26, property: minecraft_version_26 }
+          - { minecraft: '26.2', module: mc-26, property: minecraft_version_26 }
+          - { minecraft: '26.3', module: mc-26, property: minecraft_version_26 }
+          - { minecraft: '26.4', module: mc-26, property: minecraft_version_26 }
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: gradle/actions/wrapper-validation@v6
+
+      # 21 compiles mc-1.21x; 25 compiles mc-26 and, listed last, runs Gradle itself (Loom needs it).
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            25
+          cache: gradle
+
+      - run: ./gradlew ":${{ matrix.module }}:build" "-P${{ matrix.property }}=${{ matrix.minecraft }}" --console=plain
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: intruderalerts-mc${{ matrix.minecraft }}
+          path: ${{ matrix.module }}/build/libs/*.jar
+          if-no-files-found: error
