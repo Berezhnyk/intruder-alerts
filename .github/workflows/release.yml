@@ -52,7 +52,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { minecraft: '1.21.4', java: 21 }
+          - { minecraft: '1.21.4', java: 21, also: '1.21.5' }
+          - { minecraft: '1.21.8', java: 21, also: "1.21.6\n1.21.7" }
           - { minecraft: '1.21.11', java: 21 }
           - { minecraft: '26.1.2', java: 25 }
           - { minecraft: '26.2', java: 25 }

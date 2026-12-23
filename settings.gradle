@@ -15,7 +15,7 @@ plugins {
 
 rootProject.name = 'intruderalerts'
 
-// Yarn era (Minecraft 1.21.4 / 1.21.11).
+// Yarn era (Minecraft 1.21.4 / 1.21.8 / 1.21.11).
 include ':mc-1.21x'
 // Mojmap era (Minecraft 26.1.2 / 26.2 / 26.3 / 26.4).
 include ':mc-26'

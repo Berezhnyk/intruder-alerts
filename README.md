@@ -17,7 +17,8 @@ A client-side Fabric mod that notifies you whenever an untrusted player enters y
 
 ## Supported Versions
 
-- Minecraft 1.21.4 (Yarn mappings)
+- Minecraft 1.21.4 and 1.21.5 (Yarn mappings)
+- Minecraft 1.21.6 to 1.21.8 (Yarn mappings)
 - Minecraft 1.21.11 (Yarn mappings)
 - Minecraft 26.1.2 (official Mojang mappings)
 - Minecraft 26.2 (official Mojang mappings)
@@ -97,7 +98,7 @@ IntruderAlerts sends **usage telemetry** to help improve the mod. It is **on by 
 This is a multi-module Gradle build with one module per mapping era, sharing all mapping-agnostic
 logic (trust list, zones, history, telemetry, config) in `core/`:
 
-- **`:mc-1.21x`** — Minecraft 1.21.4 / 1.21.11 (Yarn mappings, Java 21)
+- **`:mc-1.21x`** — Minecraft 1.21.4 / 1.21.8 / 1.21.11 (Yarn mappings, Java 21)
 - **`:mc-26`** — Minecraft 26.1.2 / 26.2 / 26.3 / 26.4 (official Mojang mappings, Java 25)
 
 Gradle itself must run on JDK 25 (point `JAVA_HOME` at it), because Fabric Loom requires it. The
@@ -105,7 +106,8 @@ JDK 21 that compiles `:mc-1.21x` is auto-provisioned via the foojay toolchain re
 
 ```bash
 ./gradlew :mc-1.21x:build                              # Minecraft 1.21.11 (default)
-./gradlew :mc-1.21x:build -Pminecraft_version=1.21.4   # Minecraft 1.21.4
+./gradlew :mc-1.21x:build -Pminecraft_version=1.21.8   # Minecraft 1.21.6 to 1.21.8
+./gradlew :mc-1.21x:build -Pminecraft_version=1.21.4   # Minecraft 1.21.4 and 1.21.5
 ./gradlew :mc-26:build                                 # Minecraft 26.4 (default)
 ./gradlew :mc-26:build -Pminecraft_version_26=26.3     # Minecraft 26.3
 ./gradlew :mc-26:build -Pminecraft_version_26=26.2     # Minecraft 26.2
