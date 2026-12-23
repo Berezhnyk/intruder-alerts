@@ -1,0 +1,96 @@
+plugins {
+    // Minecraft 26.x is unobfuscated and uses official Mojang mappings -> the non-remapping Loom variant.
+    id 'net.fabricmc.fabric-loom' version '1.17.13'
+}
+
+// Version-specific dependency metadata (Mojmap era).
+def versionMeta = [
+    '26.1.2': [
+        fabric_version: '0.155.2+26.1.2',
+        loader_version: '0.19.3',
+        modmenu_version: '18.0.0',
+        // One jar per release line: each later line has its own build.
+        minecraft_range: '>=26.1.2 <26.2',
+    ],
+    '26.2': [
+        fabric_version: '0.153.0+26.2',
+        loader_version: '0.19.3',
+        modmenu_version: '20.0.0-beta.4',
+        minecraft_range: '>=26.2 <26.3',
+    ],
+    '26.3': [
+        fabric_version: '0.162.0+26.3',
+        loader_version: '0.19.5',
+        modmenu_version: '21.0.0',
+        minecraft_range: '>=26.3',
+    ],
+]
+
+def mcVersion = project.minecraft_version_26
+def meta = versionMeta[mcVersion]
+if (meta == null) {
+    throw new GradleException("Unsupported minecraft_version_26: ${mcVersion}. Supported: ${versionMeta.keySet()}")
+}
+
+version = "${project.mod_version}+mc${mcVersion}"
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+// Single source set: shared mapping-agnostic core + this module's Mojmap-mapped MC-touching code +
+// the version-specific shim dir selected by minecraft_version_26.
+sourceSets {
+    main {
+        java {
+            srcDir "${rootDir}/core/src/main/java"
+            srcDir "src/version/${mcVersion}/java"
+        }
+        resources {
+            srcDir "${rootDir}/core/src/main/resources"
+        }
+    }
+}
+
+repositories {
+    maven {
+        name = 'Terraformers'
+        url = 'https://maven.terraformersmc.com/releases/'
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mcVersion}"
+    // No mappings dependency: MC 26.x is unobfuscated and already uses official names.
+    // Non-remap Loom uses plain configurations (implementation), not modImplementation.
+    implementation "net.fabricmc:fabric-loader:${meta.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${meta.fabric_version}"
+    // Compile-only: the "modmenu" entrypoint is only loaded when ModMenu is installed.
+    compileOnly "com.terraformersmc:modmenu:${meta.modmenu_version}"
+}
+
+processResources {
+    inputs.property "version", project.version
+    inputs.property "minecraft_range", meta.minecraft_range
+
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version, "minecraft_range": meta.minecraft_range
+    }
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 25
+}
+
+jar {
+    from("${rootDir}/LICENSE") {
+        rename { "${it}_${project.archives_base_name}" }
+    }
+}

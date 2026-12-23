@@ -7,3 +7,15 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
+
+plugins {
+    // Auto-provisions the per-module Java toolchains (21 for mc-1.21x, 25 for mc-26).
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = 'intruderalerts'
+
+// Yarn era (Minecraft 1.21.4 / 1.21.11).
+include ':mc-1.21x'
+// Mojmap era (Minecraft 26.1.2 / 26.2 / 26.3).
+include ':mc-26'

@@ -18,3 +18,9 @@ run/
 # OS
 .DS_Store
 Thumbs.db
+
+# VS Code
+.vscode/
+
+# Release JARs collected for upload
+dist/

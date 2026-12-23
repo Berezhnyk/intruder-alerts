@@ -1,0 +1,87 @@
+plugins {
+    // Yarn-mapped, obfuscated runtime -> the remapping Loom variant.
+    id 'net.fabricmc.fabric-loom-remap' version '1.17.13'
+}
+
+// Version-specific dependency metadata (Yarn era).
+def versionMeta = [
+    '1.21.4': [
+        yarn_mappings: '1.21.4+build.8',
+        fabric_version: '0.113.0+1.21.4',
+        loader_version: '0.18.4',
+        modmenu_version: '13.0.4',
+    ],
+    '1.21.11': [
+        yarn_mappings: '1.21.11+build.4',
+        fabric_version: '0.141.2+1.21.11',
+        loader_version: '0.18.4',
+        modmenu_version: '17.0.0',
+    ],
+]
+
+def mcVersion = project.minecraft_version
+def meta = versionMeta[mcVersion]
+if (meta == null) {
+    throw new GradleException("Unsupported minecraft_version: ${mcVersion}. Supported: ${versionMeta.keySet()}")
+}
+
+version = "${project.mod_version}+mc${mcVersion}"
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+// Single source set: shared mapping-agnostic core + this module's MC-touching code + the
+// version-specific shim dir (ProfileUtil/SoundUtil) selected by minecraft_version.
+sourceSets {
+    main {
+        java {
+            srcDir "${rootDir}/core/src/main/java"
+            srcDir "src/version/${mcVersion}/java"
+        }
+        resources {
+            srcDir "${rootDir}/core/src/main/resources"
+        }
+    }
+}
+
+repositories {
+    maven {
+        name = 'Terraformers'
+        url = 'https://maven.terraformersmc.com/releases/'
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mcVersion}"
+    mappings "net.fabricmc:yarn:${meta.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${meta.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${meta.fabric_version}"
+    // Compile-only: the "modmenu" entrypoint is only loaded when ModMenu is installed.
+    modCompileOnly "com.terraformersmc:modmenu:${meta.modmenu_version}"
+}
+
+processResources {
+    inputs.property "version", project.version
+
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 21
+}
+
+jar {
+    from("${rootDir}/LICENSE") {
+        rename { "${it}_${project.archives_base_name}" }
+    }
+}
