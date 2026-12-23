@@ -119,6 +119,15 @@ Each module's output JAR is in its own `build/libs/`. The version switches are t
 GitHub Actions builds every supported version on each push and pull request; the JARs are attached
 to the workflow run as artifacts.
 
+## Releasing
+
+1. Set `mod_version` in `gradle.properties` and merge it to `main`.
+2. Tag that commit with the same version and push the tag: `git tag v1.4.0 && git push origin v1.4.0`.
+
+The release workflow builds every supported version and publishes a GitHub Release with all the JARs.
+It stops if the tag doesn't match `mod_version`. To publish to Modrinth as well, set the
+`MODRINTH_PROJECT_ID` repository variable and the `MODRINTH_TOKEN` repository secret.
+
 ## License
 
 Apache-2.0
