@@ -21,7 +21,14 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class GlowTargets {
     private static final Set<UUID> TARGETS = ConcurrentHashMap.newKeySet();
 
+    private static volatile boolean enabled = true;
+
     private GlowTargets() {
+    }
+
+    /** Turns all outlines on or off without forgetting the current targets. */
+    public static void setEnabled(boolean enabled) {
+        GlowTargets.enabled = enabled;
     }
 
     /** Marks (or unmarks) a player's entity for the intruder outline. */
@@ -35,7 +42,7 @@ public final class GlowTargets {
 
     /** @return whether the entity with this UUID should be outlined as an intruder. */
     public static boolean isTarget(UUID uuid) {
-        return !TARGETS.isEmpty() && TARGETS.contains(uuid);
+        return enabled && !TARGETS.isEmpty() && TARGETS.contains(uuid);
     }
 
     /** Drops all outlines (e.g. when tracking is disabled or the player enters a safe zone). */

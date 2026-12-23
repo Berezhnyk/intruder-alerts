@@ -4,9 +4,10 @@ A client-side Fabric mod that notifies you whenever an untrusted player enters y
 
 ## Features
 
-- **Instant alerts** — Get notified through three channels at once: a bold chat message, a toast popup, and an Ender Dragon growl sound
+- **Instant alerts** — Get notified through three channels at once: a bold chat message, a toast popup, and a sound (Ender Dragon growl by default). Each can be turned off on its own, and the sound and its volume are configurable
+- **Glow outline** — Intruders and nearby monster spawners are outlined through walls. Can be turned off
 - **Intruder HUD** — An on-screen list of everyone currently in range, sorted by distance, with live distance, compass direction, and whether they're above (▲) or below (▼) you
-- **Intruder screen** — Press **I** (rebindable under Controls → IntruderAlerts) or type `/intruder` to open it. The *History* tab lists every sighting, newest first, with search by name, live status (still here / left range / logged out), and one-click trust or clear. The *Settings* tab toggles alerts, sound, the HUD, and telemetry. Also reachable from [ModMenu](https://modrinth.com/mod/modmenu) (optional dependency)
+- **Intruder screen** — Press **I** (rebindable under Controls → IntruderAlerts) or type `/intruder` to open it. The *History* tab lists every sighting, newest first, with search by name, live status (still here / left range / logged out), and one-click trust or clear. The *Settings* tab controls alerts, chat, toast, glow, sound, the HUD, and telemetry. Also reachable from [ModMenu](https://modrinth.com/mod/modmenu) (optional dependency)
 - **Trust list** — Mark players as trusted so they never trigger alerts. Saved by UUID, so name changes won't break it
 - **Safe zones** — Define locations where alerts are suppressed (e.g. spawn areas, trading hubs). Zones are dimension-aware and persist across sessions
 - **Ignore list** — Filter out server anti-cheat probe bots by name (ships with `MineProbe` by default). Players below the world floor are also ignored automatically
@@ -45,6 +46,11 @@ All commands use the `/intruder` prefix:
 | `/intruder gui` | Alias for `/intruder` (also reachable via ModMenu) |
 | `/intruder demo <name>` | Fire a test alert to preview chat/toast/sound |
 | `/intruder settings sounds toggle` | Enable or disable alert sounds |
+| `/intruder settings sounds set <id>` | Choose the intruder sound: any sound ID, including ones from resource packs (with tab-completion) |
+| `/intruder settings sounds volume <0-100>` | Set the alert volume |
+| `/intruder settings chat toggle` | Enable or disable alert chat messages |
+| `/intruder settings toast toggle` | Enable or disable alert toast popups |
+| `/intruder settings glow toggle` | Enable or disable the glow outline |
 | `/intruder settings hud toggle` | Enable or disable the intruder HUD overlay |
 | `/intruder zone add <name>` | Create a safe zone at your current location |
 | `/intruder zone remove <name>` | Delete a safe zone |
@@ -63,7 +69,7 @@ The mod scans nearby players once per second. When an untrusted player first app
 
 1. A **chat message**: `[IntruderAlerts] PlayerName entered your render distance!`
 2. A **toast notification** in the top-right corner
-3. An **Ender Dragon growl** sound effect
+3. A **sound effect** (Ender Dragon growl unless you pick another)
 
 You'll only be alerted once per player — they won't trigger repeated alerts until they leave and re-enter your range. If you're inside a safe zone, all alerts are paused.
 

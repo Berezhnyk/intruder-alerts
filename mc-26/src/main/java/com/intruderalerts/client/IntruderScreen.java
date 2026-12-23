@@ -14,10 +14,12 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /**
  * Main mod screen, opened with /intruder, the "Open IntruderAlerts" key (default I) or ModMenu.
@@ -31,6 +33,8 @@ public class IntruderScreen extends ScreenCompat {
     private static final int BUTTON_HEIGHT = 20;
     private static final int TAB_WIDTH = 100;
     private static final int SETTING_WIDTH = 200;
+    private static final int COLUMN_GAP = 4;
+    private static final int VOLUME_STEP = 25;
     private static final int ROW_SPACING = 24;
     private static final int TABS_Y = 24;
     private static final int CONTENT_Y = 52;
@@ -119,33 +123,67 @@ public class IntruderScreen extends ScreenCompat {
     }
 
     private void initSettings() {
-        int x = this.width / 2 - SETTING_WIDTH / 2;
+        int columnWidth = Math.min(SETTING_WIDTH, (this.width - 20 - COLUMN_GAP) / 2);
+        int left = this.width / 2 - columnWidth - COLUMN_GAP / 2;
+        int right = this.width / 2 + COLUMN_GAP / 2;
         int y = CONTENT_Y + 4;
 
-        addRenderableWidget(CycleButton.onOffBuilder(IntruderAlertsClient.isEnabled())
-                .create(x, y, SETTING_WIDTH, BUTTON_HEIGHT, Component.translatable("intruderalerts.config.alerts"),
-                        (button, value) -> IntruderAlertsClient.setEnabled(value)));
-        y += ROW_SPACING;
-
         SettingsManager settings = IntruderAlertsClient.getSettingsManager();
-        addRenderableWidget(CycleButton.onOffBuilder(settings.isSoundEnabled())
-                .create(x, y, SETTING_WIDTH, BUTTON_HEIGHT, Component.translatable("intruderalerts.config.sound"),
-                        (button, value) -> settings.setSoundEnabled(value)));
-        y += ROW_SPACING;
-
-        addRenderableWidget(CycleButton.onOffBuilder(settings.isHudEnabled())
-                .create(x, y, SETTING_WIDTH, BUTTON_HEIGHT, Component.translatable("intruderalerts.config.hud"),
-                        (button, value) -> settings.setHudEnabled(value)));
-        y += ROW_SPACING;
-
         TelemetryManager telemetry = IntruderAlertsClient.getTelemetryManager();
-        addRenderableWidget(CycleButton.onOffBuilder(telemetry.isEnabled())
-                .create(x, y, SETTING_WIDTH, BUTTON_HEIGHT, Component.translatable("intruderalerts.config.telemetry"),
-                        (button, value) -> telemetry.setEnabled(value)));
+
+        addToggle(left, y, columnWidth, "alerts", IntruderAlertsClient.isEnabled(), IntruderAlertsClient::setEnabled);
+        addToggle(right, y, columnWidth, "hud", settings.isHudEnabled(), settings::setHudEnabled);
+        y += ROW_SPACING;
+        addToggle(left, y, columnWidth, "chat", settings.isChatEnabled(), settings::setChatEnabled);
+        addToggle(right, y, columnWidth, "toast", settings.isToastEnabled(), settings::setToastEnabled);
+        y += ROW_SPACING;
+        addToggle(left, y, columnWidth, "glow", settings.isGlowEnabled(), settings::setGlowEnabled);
+        addToggle(right, y, columnWidth, "telemetry", telemetry.isEnabled(), telemetry::setEnabled);
+        y += ROW_SPACING;
+        addToggle(left, y, columnWidth, "sound", settings.isSoundEnabled(), settings::setSoundEnabled);
+        addRenderableWidget(Button.builder(volumeLabel(settings), button -> {
+            int volume = settings.getSoundVolume();
+            settings.setSoundVolume(volume >= 100 ? VOLUME_STEP : (volume / VOLUME_STEP + 1) * VOLUME_STEP);
+            button.setMessage(volumeLabel(settings));
+            IntruderAlertsClient.getAlertManager().playAlertSound();
+        }).bounds(right, y, columnWidth, BUTTON_HEIGHT).build());
+        y += ROW_SPACING;
+
+        // A sound set by command stays in the rotation, so clicking through doesn't lose it.
+        List<String> sounds = new ArrayList<>(SettingsManager.ALERT_SOUND_PRESETS);
+        if (!sounds.contains(settings.getAlertSound())) {
+            sounds.add(settings.getAlertSound());
+        }
+        addRenderableWidget(Button.builder(soundLabel(settings), button -> {
+            int next = (sounds.indexOf(settings.getAlertSound()) + 1) % sounds.size();
+            settings.setAlertSound(sounds.get(next));
+            button.setMessage(soundLabel(settings));
+            IntruderAlertsClient.getAlertManager().playAlertSound();
+        }).bounds(left, y, columnWidth * 2 + COLUMN_GAP, BUTTON_HEIGHT).build());
 
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
                 .bounds(this.width / 2 - SETTING_WIDTH / 2, this.height - 28, SETTING_WIDTH, BUTTON_HEIGHT)
                 .build());
+    }
+
+    private void addToggle(int x, int y, int width, String key, boolean initial, Consumer<Boolean> onChange) {
+        addRenderableWidget(CycleButton.onOffBuilder(initial)
+                .create(x, y, width, BUTTON_HEIGHT, Component.translatable("intruderalerts.config." + key),
+                        (button, value) -> onChange.accept(value)));
+    }
+
+    private static Component volumeLabel(SettingsManager settings) {
+        return Component.translatable("intruderalerts.config.volume", settings.getSoundVolume() + "%");
+    }
+
+    /** Names the sound by its vanilla subtitle, which is already translated, or by id if it has none. */
+    private static Component soundLabel(SettingsManager settings) {
+        Identifier id = Identifier.tryParse(settings.getAlertSound());
+        var sound = id == null ? null : Minecraft.getInstance().getSoundManager().getSoundEvent(id);
+        Component name = sound == null || sound.getSubtitle() == null
+                ? Component.literal(settings.getAlertSound())
+                : sound.getSubtitle();
+        return Component.translatable("intruderalerts.config.sound_choice", name);
     }
 
     private void switchTab(Tab newTab) {
@@ -241,7 +279,7 @@ public class IntruderScreen extends ScreenCompat {
             graphics.centeredText(this.font, empty.copy().withStyle(ChatFormatting.GRAY),
                     this.width / 2, historyList.getY() + 20, 0xFFFFFFFF);
         } else if (tab == Tab.SETTINGS) {
-            int y = CONTENT_Y + 4 + ROW_SPACING * 4 + 8;
+            int y = CONTENT_Y + 4 + ROW_SPACING * 5 + 4;
             graphics.centeredText(this.font,
                     Component.translatable("intruderalerts.screen.settings.key_hint",
                             IntruderAlertsClient.getOpenKey().getTranslatedKeyMessage().copy().withStyle(ChatFormatting.YELLOW))

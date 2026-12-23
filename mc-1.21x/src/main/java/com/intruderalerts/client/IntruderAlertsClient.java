@@ -17,6 +17,7 @@ public class IntruderAlertsClient implements ClientModInitializer {
     // Static so the intruder screen (opened by ModMenu, /intruder or the key, outside the
     // constructor-injection chain) can reach the shared manager instances.
     private static SettingsManager settingsManager;
+    private static AlertManager alertManager;
     private static TelemetryManager telemetryManager;
     private static PlayerTracker playerTracker;
     private static HistoryManager historyManager;
@@ -27,12 +28,12 @@ public class IntruderAlertsClient implements ClientModInitializer {
     public void onInitializeClient() {
         trustManager = new TrustManager();
         settingsManager = new SettingsManager();
-        AlertManager alertManager = new AlertManager(settingsManager);
+        alertManager = new AlertManager(settingsManager);
         ZoneManager zoneManager = new ZoneManager();
         historyManager = new HistoryManager();
         IgnoreManager ignoreManager = new IgnoreManager();
         telemetryManager = new TelemetryManager();
-        playerTracker = new PlayerTracker(trustManager, alertManager, zoneManager, historyManager, ignoreManager, telemetryManager, new SpawnerTracker(alertManager));
+        playerTracker = new PlayerTracker(trustManager, alertManager, zoneManager, historyManager, ignoreManager, telemetryManager, new SpawnerTracker(alertManager, settingsManager));
         playerTracker.register();
         HudUtil.registerHud();
         registerTelemetryLifecycle(telemetryManager);
@@ -125,6 +126,10 @@ public class IntruderAlertsClient implements ClientModInitializer {
         if (!enabled && playerTracker != null) {
             playerTracker.clearTracking();
         }
+    }
+
+    public static AlertManager getAlertManager() {
+        return alertManager;
     }
 
     public static SettingsManager getSettingsManager() {
