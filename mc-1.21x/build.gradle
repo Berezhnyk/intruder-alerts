@@ -10,12 +10,24 @@ def versionMeta = [
         fabric_version: '0.113.0+1.21.4',
         loader_version: '0.18.4',
         modmenu_version: '13.0.4',
+        minecraft_range: '>=1.21.4 <1.21.6',
+    ],
+    '1.21.8': [
+        yarn_mappings: '1.21.8+build.1',
+        fabric_version: '0.136.1+1.21.8',
+        loader_version: '0.18.4',
+        modmenu_version: '15.0.2',
+        // 1.21.6 changed the return types of the text drawing and sound methods, so the 1.21.4 jar
+        // crashes there, but the same source compiles against both.
+        shims: '1.21.4',
+        minecraft_range: '>=1.21.6 <1.21.9',
     ],
     '1.21.11': [
         yarn_mappings: '1.21.11+build.4',
         fabric_version: '0.141.2+1.21.11',
         loader_version: '0.18.4',
         modmenu_version: '17.0.0',
+        minecraft_range: '1.21.11',
     ],
 ]
 
@@ -38,7 +50,7 @@ sourceSets {
     main {
         java {
             srcDir "${rootDir}/core/src/main/java"
-            srcDir "src/version/${mcVersion}/java"
+            srcDir "src/version/${meta.shims ?: mcVersion}/java"
         }
         resources {
             srcDir "${rootDir}/core/src/main/resources"
@@ -64,11 +76,10 @@ dependencies {
 
 processResources {
     inputs.property "version", project.version
-    inputs.property "minecraft_version", mcVersion
+    inputs.property "minecraft_range", meta.minecraft_range
 
     filesMatching("fabric.mod.json") {
-        // Each jar is built for exactly one Minecraft version.
-        expand "version": project.version, "minecraft_version": mcVersion
+        expand "version": project.version, "minecraft_range": meta.minecraft_range
     }
 }
 

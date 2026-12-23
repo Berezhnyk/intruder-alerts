@@ -26,6 +26,7 @@ jobs:
       matrix:
         include:
           - { minecraft: '1.21.4', module: mc-1.21x, property: minecraft_version }
+          - { minecraft: '1.21.8', module: mc-1.21x, property: minecraft_version }
           - { minecraft: '1.21.11', module: mc-1.21x, property: minecraft_version }
           - { minecraft: '26.1.2', module: mc-26, property: minecraft_version_26 }
           - { minecraft: '26.2', module: mc-26, property: minecraft_version_26 }
