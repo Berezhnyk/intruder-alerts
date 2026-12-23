@@ -1,6 +1,6 @@
 plugins {
     // Yarn-mapped, obfuscated runtime -> the remapping Loom variant.
-    id 'net.fabricmc.fabric-loom-remap' version '1.17.13'
+    id 'net.fabricmc.fabric-loom-remap' version '1.20.2'
 }
 
 // Version-specific dependency metadata (Yarn era).

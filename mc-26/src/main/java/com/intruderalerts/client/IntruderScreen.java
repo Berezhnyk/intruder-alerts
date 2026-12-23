@@ -25,7 +25,7 @@ import java.util.UUID;
  * Tabs are plain buttons rather than the vanilla TabNavigationBar, whose API differs between
  * 26.1.x and 26.2+.
  */
-public class IntruderScreen extends Screen {
+public class IntruderScreen extends ScreenCompat {
     public enum Tab { HISTORY, SETTINGS }
 
     private static final int BUTTON_HEIGHT = 20;
@@ -230,8 +230,7 @@ public class IntruderScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    protected void drawForeground(GuiGraphicsExtractor graphics) {
         graphics.centeredText(this.font, this.title, this.width / 2, 10, 0xFFFFFFFF);
 
         if (tab == Tab.HISTORY && historyList != null && historyList.children().isEmpty()) {
@@ -279,7 +278,7 @@ public class IntruderScreen extends Screen {
         }
     }
 
-    private class HistoryRow extends ObjectSelectionList.Entry<HistoryRow> {
+    private class HistoryRow extends ScreenCompat.Row<HistoryRow> {
         private final HistoryManager.HistoryEntry entry;
 
         HistoryRow(HistoryManager.HistoryEntry entry) {
@@ -310,7 +309,7 @@ public class IntruderScreen extends Screen {
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+        protected void drawRow(GuiGraphicsExtractor graphics) {
             int x = getContentX();
             int y = getContentY();
             int right = getContentRight();

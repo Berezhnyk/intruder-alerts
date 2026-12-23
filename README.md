@@ -22,6 +22,7 @@ A client-side Fabric mod that notifies you whenever an untrusted player enters y
 - Minecraft 26.1.2 (official Mojang mappings)
 - Minecraft 26.2 (official Mojang mappings)
 - Minecraft 26.3 (official Mojang mappings)
+- Minecraft 26.4 (official Mojang mappings)
 
 ## Dependencies
 
@@ -97,15 +98,16 @@ This is a multi-module Gradle build with one module per mapping era, sharing all
 logic (trust list, zones, history, telemetry, config) in `core/`:
 
 - **`:mc-1.21x`** — Minecraft 1.21.4 / 1.21.11 (Yarn mappings, Java 21)
-- **`:mc-26`** — Minecraft 26.1.2 / 26.2 / 26.3 (official Mojang mappings, Java 25)
+- **`:mc-26`** — Minecraft 26.1.2 / 26.2 / 26.3 / 26.4 (official Mojang mappings, Java 25)
 
-JDK 21 **and** JDK 25 must be available to Gradle; the build auto-provisions them via the
-foojay toolchain resolver, or you can install both yourself.
+Gradle itself must run on JDK 25 (point `JAVA_HOME` at it), because Fabric Loom requires it. The
+JDK 21 that compiles `:mc-1.21x` is auto-provisioned via the foojay toolchain resolver if missing.
 
 ```bash
 ./gradlew :mc-1.21x:build                              # Minecraft 1.21.11 (default)
 ./gradlew :mc-1.21x:build -Pminecraft_version=1.21.4   # Minecraft 1.21.4
-./gradlew :mc-26:build                                 # Minecraft 26.3 (default)
+./gradlew :mc-26:build                                 # Minecraft 26.4 (default)
+./gradlew :mc-26:build -Pminecraft_version_26=26.3     # Minecraft 26.3
 ./gradlew :mc-26:build -Pminecraft_version_26=26.2     # Minecraft 26.2
 ./gradlew :mc-26:build -Pminecraft_version_26=26.1.2   # Minecraft 26.1.2
 ```
@@ -113,6 +115,9 @@ foojay toolchain resolver, or you can install both yourself.
 Each module's output JAR is in its own `build/libs/`. The version switches are the
 `minecraft_version` (1.21.x era) and `minecraft_version_26` (26.x era) properties in
 `gradle.properties`.
+
+GitHub Actions builds every supported version on each push and pull request; the JARs are attached
+to the workflow run as artifacts.
 
 ## License
 

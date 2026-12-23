@@ -1,6 +1,6 @@
 plugins {
     // Minecraft 26.x is unobfuscated and uses official Mojang mappings -> the non-remapping Loom variant.
-    id 'net.fabricmc.fabric-loom' version '1.17.13'
+    id 'net.fabricmc.fabric-loom' version '1.20.2'
 }
 
 // Version-specific dependency metadata (Mojmap era).
@@ -22,7 +22,13 @@ def versionMeta = [
         fabric_version: '0.162.0+26.3',
         loader_version: '0.19.5',
         modmenu_version: '21.0.0',
-        minecraft_range: '>=26.3',
+        minecraft_range: '>=26.3 <26.4',
+    ],
+    '26.4': [
+        fabric_version: '0.169.4+26.4',
+        loader_version: '0.20.1',
+        modmenu_version: '22.0.0-rc.3',
+        minecraft_range: '>=26.4',
     ],
 ]
 
@@ -46,6 +52,10 @@ sourceSets {
         java {
             srcDir "${rootDir}/core/src/main/java"
             srcDir "src/version/${mcVersion}/java"
+            // Shims shared by every version older than 26.4, which changed the GUI and sound APIs.
+            if (mcVersion in ['26.1.2', '26.2', '26.3']) {
+                srcDir "src/version/pre-26.4/java"
+            }
         }
         resources {
             srcDir "${rootDir}/core/src/main/resources"

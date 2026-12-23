@@ -1,6 +1,5 @@
 package com.intruderalerts.client;
 
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -29,8 +28,7 @@ public final class IntruderHud {
     }
 
     public static void register() {
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("intruderalerts", "intruder_list"),
-                (graphics, deltaTracker) -> render(graphics));
+        HudCompat.addLast(Identifier.fromNamespaceAndPath("intruderalerts", "intruder_list"), IntruderHud::render);
     }
 
     private static void render(GuiGraphicsExtractor graphics) {
