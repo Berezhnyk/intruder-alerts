@@ -125,8 +125,13 @@ to the workflow run as artifacts.
 2. Tag that commit with the same version and push the tag: `git tag v1.4.0 && git push origin v1.4.0`.
 
 The release workflow builds every supported version and publishes a GitHub Release with all the JARs.
-It stops if the tag doesn't match `mod_version`. To publish to Modrinth as well, set the
-`MODRINTH_PROJECT_ID` repository variable and the `MODRINTH_TOKEN` repository secret.
+It stops if the tag doesn't match `mod_version`. To publish elsewhere as well, set a
+repository variable and secret for each site; sites without them are skipped:
+
+| Site | Variable | Secret |
+|---|---|---|
+| Modrinth | `MODRINTH_PROJECT_ID` | `MODRINTH_TOKEN` |
+| CurseForge | `CURSEFORGE_PROJECT_ID` (numeric) | `CURSEFORGE_TOKEN` |
 
 ## License
 
