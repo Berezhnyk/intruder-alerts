@@ -3,6 +3,9 @@ package com.intruderalerts.client;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.toast.SystemToast;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Formatting;
 
 public class AlertManager {
@@ -19,10 +22,14 @@ public class AlertManager {
             return;
         }
 
-        sendChatAlert(client, playerName);
-        sendToastAlert(client, playerName);
+        if (settingsManager.isChatEnabled()) {
+            sendChatAlert(client, playerName);
+        }
+        if (settingsManager.isToastEnabled()) {
+            sendToastAlert(client, playerName);
+        }
         if (settingsManager.isSoundEnabled()) {
-            playSoundAlert(client);
+            playAlertSound();
         }
     }
 
@@ -33,18 +40,22 @@ public class AlertManager {
         }
 
         String coords = x + ", " + y + ", " + z;
-        client.inGameHud.getChatHud().addMessage(Text.empty()
-                .append(Text.translatable("intruderalerts.prefix").formatted(Formatting.GOLD, Formatting.BOLD))
-                .append(Text.translatable("intruderalerts.alert.spawner",
-                        Text.literal(coords).formatted(Formatting.YELLOW)).formatted(Formatting.GOLD)));
-        SystemToast.show(
-                client.getToastManager(),
-                SystemToast.Type.PERIODIC_NOTIFICATION,
-                Text.translatable("intruderalerts.alert.spawner.toast.title"),
-                Text.translatable("intruderalerts.alert.spawner.toast.body", coords)
-        );
+        if (settingsManager.isChatEnabled()) {
+            client.inGameHud.getChatHud().addMessage(Text.empty()
+                    .append(Text.translatable("intruderalerts.prefix").formatted(Formatting.GOLD, Formatting.BOLD))
+                    .append(Text.translatable("intruderalerts.alert.spawner",
+                            Text.literal(coords).formatted(Formatting.YELLOW)).formatted(Formatting.GOLD)));
+        }
+        if (settingsManager.isToastEnabled()) {
+            SystemToast.show(
+                    client.getToastManager(),
+                    SystemToast.Type.PERIODIC_NOTIFICATION,
+                    Text.translatable("intruderalerts.alert.spawner.toast.title"),
+                    Text.translatable("intruderalerts.alert.spawner.toast.body", coords)
+            );
+        }
         if (settingsManager.isSoundEnabled()) {
-            SoundUtil.playSpawnerAlert(client);
+            SoundUtil.play(client, SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, volume());
         }
     }
 
@@ -66,7 +77,18 @@ public class AlertManager {
         );
     }
 
-    private void playSoundAlert(MinecraftClient client) {
-        SoundUtil.playAlert(client);
+    /** Plays the configured intruder sound, also used to preview it when the setting changes. */
+    public void playAlertSound() {
+        MinecraftClient client = MinecraftClient.getInstance();
+        Identifier id = Identifier.tryParse(settingsManager.getAlertSound());
+        if (id == null || client.getSoundManager().get(id) == null) {
+            // Hand-edited typo, or a sound from a resource pack that is no longer loaded.
+            id = Identifier.tryParse(SettingsManager.DEFAULT_ALERT_SOUND);
+        }
+        SoundUtil.play(client, SoundEvent.of(id), volume());
+    }
+
+    private float volume() {
+        return settingsManager.getSoundVolume() / 100.0f;
     }
 }

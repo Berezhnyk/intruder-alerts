@@ -143,10 +143,6 @@ public class PlayerTracker {
 
             String name = player.getName().getString();
 
-            if (Exemptions.isExempt(uuid, name)) {
-                continue;
-            }
-
             if (ignoreManager.isIgnoredName(name)) {
                 continue;
             }

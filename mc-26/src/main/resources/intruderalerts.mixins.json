@@ -4,8 +4,7 @@
   "package": "com.intruderalerts.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "client.MinecraftMixin",
-    "client.EntityRendererMixin"
+    "client.MinecraftMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -27,12 +27,14 @@ public class SpawnerTracker {
     private static int nextMarkerId = -1_000_000;
 
     private final AlertManager alertManager;
+    private final SettingsManager settingsManager;
     private final Map<BlockPos, Display.BlockDisplay> markers = new HashMap<>();
     private final Set<String> alerted = new HashSet<>();
     private ClientLevel markerLevel;
 
-    public SpawnerTracker(AlertManager alertManager) {
+    public SpawnerTracker(AlertManager alertManager, SettingsManager settingsManager) {
         this.alertManager = alertManager;
+        this.settingsManager = settingsManager;
     }
 
     /** Syncs markers with the spawners currently in range and alerts on newly found ones. */
@@ -44,17 +46,25 @@ public class SpawnerTracker {
             markerLevel = level;
         }
 
+        if (!settingsManager.isSpawnerAlertsEnabled()) {
+            // Drops existing markers below. Nothing is recorded as announced, so spawners still in
+            // range are announced once the setting is turned back on.
+            spawners = Set.of();
+        }
+
+        // Markers only exist to carry the outline, so there are none while it is turned off.
+        boolean glow = settingsManager.isGlowEnabled();
         Iterator<Map.Entry<BlockPos, Display.BlockDisplay>> it = markers.entrySet().iterator();
         while (it.hasNext()) {
             Map.Entry<BlockPos, Display.BlockDisplay> entry = it.next();
-            if (!spawners.contains(entry.getKey())) {
+            if (!glow || !spawners.contains(entry.getKey())) {
                 removeMarker(level, entry.getValue());
                 it.remove();
             }
         }
 
         for (BlockPos pos : spawners) {
-            if (!markers.containsKey(pos)) {
+            if (glow && !markers.containsKey(pos)) {
                 markers.put(pos, addMarker(level, pos));
             }
             if (alerted.add(dimension + "|" + pos.asLong())) {

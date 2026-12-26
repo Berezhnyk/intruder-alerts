@@ -1,6 +1,7 @@
 package com.intruderalerts.client;
 
 import com.intruderalerts.core.TelemetryManager;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -9,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.ChatFormatting;
 
 import java.time.Instant;
@@ -73,6 +75,37 @@ public class CommandRegistrar {
                             .then(literal("sounds")
                                     .then(literal("toggle")
                                             .executes(ctx -> executeSettingsSoundsToggle(ctx.getSource(), settingsManager))
+                                    )
+                                    .then(literal("set")
+                                            .then(argument("sound", StringArgumentType.greedyString())
+                                                    .suggests(suggestSounds())
+                                                    .executes(ctx -> executeSettingsSoundsSet(ctx.getSource(), settingsManager, alertManager, StringArgumentType.getString(ctx, "sound")))
+                                            )
+                                    )
+                                    .then(literal("volume")
+                                            .then(argument("percent", IntegerArgumentType.integer(0, 100))
+                                                    .executes(ctx -> executeSettingsSoundsVolume(ctx.getSource(), settingsManager, alertManager, IntegerArgumentType.getInteger(ctx, "percent")))
+                                            )
+                                    )
+                            )
+                            .then(literal("chat")
+                                    .then(literal("toggle")
+                                            .executes(ctx -> executeSettingToggle(ctx.getSource(), "chat", settingsManager.toggleChat()))
+                                    )
+                            )
+                            .then(literal("toast")
+                                    .then(literal("toggle")
+                                            .executes(ctx -> executeSettingToggle(ctx.getSource(), "toast", settingsManager.toggleToast()))
+                                    )
+                            )
+                            .then(literal("glow")
+                                    .then(literal("toggle")
+                                            .executes(ctx -> executeSettingToggle(ctx.getSource(), "glow", settingsManager.toggleGlow()))
+                                    )
+                            )
+                            .then(literal("spawners")
+                                    .then(literal("toggle")
+                                            .executes(ctx -> executeSettingToggle(ctx.getSource(), "spawners", settingsManager.toggleSpawnerAlerts()))
                                     )
                             )
                             .then(literal("hud")
@@ -310,6 +343,57 @@ public class CommandRegistrar {
                         ? Component.translatable("intruderalerts.command.settings.sounds.enabled").withStyle(ChatFormatting.GREEN)
                         : Component.translatable("intruderalerts.command.settings.sounds.disabled").withStyle(ChatFormatting.RED)));
 
+        return 1;
+    }
+
+    private static SuggestionProvider<FabricClientCommandSource> suggestSounds() {
+        return (ctx, builder) -> {
+            for (Identifier id : ctx.getSource().getClient().getSoundManager().getAvailableSounds()) {
+                if (id.toString().contains(builder.getRemainingLowerCase())) {
+                    builder.suggest(id.toString());
+                }
+            }
+            return builder.buildFuture();
+        };
+    }
+
+    private static int executeSettingsSoundsSet(FabricClientCommandSource source, SettingsManager settingsManager, AlertManager alertManager, String sound) {
+        record("settings.sounds.set", source);
+        Identifier id = Identifier.tryParse(sound.trim());
+        if (id == null || source.getClient().getSoundManager().getSoundEvent(id) == null) {
+            source.sendError(Component.translatable("intruderalerts.error.sound_not_found", sound));
+            return 0;
+        }
+        settingsManager.setAlertSound(id.toString());
+        alertManager.playAlertSound();
+        source.sendFeedback(Component.empty()
+                .append(Component.translatable("intruderalerts.prefix").withStyle(ChatFormatting.GREEN))
+                .append(Component.translatable("intruderalerts.config.sound_choice",
+                        Component.literal(id.toString()).withStyle(ChatFormatting.YELLOW)).withStyle(ChatFormatting.WHITE)));
+        return 1;
+    }
+
+    private static int executeSettingsSoundsVolume(FabricClientCommandSource source, SettingsManager settingsManager, AlertManager alertManager, int percent) {
+        record("settings.sounds.volume", source);
+        settingsManager.setSoundVolume(percent);
+        alertManager.playAlertSound();
+        source.sendFeedback(Component.empty()
+                .append(Component.translatable("intruderalerts.prefix").withStyle(ChatFormatting.GREEN))
+                .append(Component.translatable("intruderalerts.config.volume",
+                        Component.literal(percent + "%").withStyle(ChatFormatting.YELLOW)).withStyle(ChatFormatting.WHITE)));
+        return 1;
+    }
+
+    /** Reports the new state of the chat, toast, glow or spawners setting. */
+    private static int executeSettingToggle(FabricClientCommandSource source, String setting, boolean enabled) {
+        record("settings." + setting + ".toggle", source);
+        source.sendFeedback(Component.empty()
+                .append(Component.translatable("intruderalerts.prefix").withStyle(ChatFormatting.GREEN))
+                .append(Component.translatable("intruderalerts.config." + setting).withStyle(ChatFormatting.WHITE))
+                .append(Component.literal(": ").withStyle(ChatFormatting.WHITE))
+                .append(enabled
+                        ? Component.translatable("intruderalerts.command.toggle.enabled").withStyle(ChatFormatting.GREEN)
+                        : Component.translatable("intruderalerts.command.toggle.disabled").withStyle(ChatFormatting.RED)));
         return 1;
     }
 
