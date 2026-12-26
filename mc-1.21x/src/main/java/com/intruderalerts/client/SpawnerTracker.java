@@ -47,6 +47,12 @@ public class SpawnerTracker {
             markerWorld = world;
         }
 
+        if (!settingsManager.isSpawnerAlertsEnabled()) {
+            // Drops existing markers below. Nothing is recorded as announced, so spawners still in
+            // range are announced once the setting is turned back on.
+            spawners = Set.of();
+        }
+
         // Markers only exist to carry the outline, so there are none while it is turned off.
         boolean glow = settingsManager.isGlowEnabled();
         Iterator<Map.Entry<BlockPos, DisplayEntity.BlockDisplayEntity>> it = markers.entrySet().iterator();

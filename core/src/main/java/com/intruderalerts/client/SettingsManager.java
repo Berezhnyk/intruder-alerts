@@ -31,6 +31,7 @@ public class SettingsManager {
     private boolean chatEnabled = true;
     private boolean toastEnabled = true;
     private boolean glowEnabled = true;
+    private boolean spawnerAlertsEnabled = false;
     private String alertSound = DEFAULT_ALERT_SOUND;
     private int soundVolume = 100;
 
@@ -112,6 +113,21 @@ public class SettingsManager {
         save();
     }
 
+    /** @return whether nearby monster spawners are announced and outlined. */
+    public boolean isSpawnerAlertsEnabled() {
+        return spawnerAlertsEnabled;
+    }
+
+    public boolean toggleSpawnerAlerts() {
+        setSpawnerAlertsEnabled(!spawnerAlertsEnabled);
+        return spawnerAlertsEnabled;
+    }
+
+    public void setSpawnerAlertsEnabled(boolean enabled) {
+        spawnerAlertsEnabled = enabled;
+        save();
+    }
+
     /** @return the sound id played for intruders, e.g. {@code minecraft:block.bell.use}. */
     public String getAlertSound() {
         return alertSound;
@@ -149,6 +165,7 @@ public class SettingsManager {
                 chatEnabled = data.chatEnabled;
                 toastEnabled = data.toastEnabled;
                 glowEnabled = data.glowEnabled;
+                spawnerAlertsEnabled = data.spawnerAlertsEnabled;
                 alertSound = data.alertSound == null ? DEFAULT_ALERT_SOUND : data.alertSound;
                 soundVolume = clampVolume(data.soundVolume);
                 GlowTargets.setEnabled(glowEnabled);
@@ -165,6 +182,7 @@ public class SettingsManager {
         data.chatEnabled = chatEnabled;
         data.toastEnabled = toastEnabled;
         data.glowEnabled = glowEnabled;
+        data.spawnerAlertsEnabled = spawnerAlertsEnabled;
         data.alertSound = alertSound;
         data.soundVolume = soundVolume;
         try {
@@ -181,6 +199,7 @@ public class SettingsManager {
         boolean chatEnabled = true;
         boolean toastEnabled = true;
         boolean glowEnabled = true;
+        boolean spawnerAlertsEnabled = false;
         String alertSound = DEFAULT_ALERT_SOUND;
         int soundVolume = 100;
     }

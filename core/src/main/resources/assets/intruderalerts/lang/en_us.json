@@ -55,6 +55,7 @@
   "intruderalerts.config.chat": "Chat message",
   "intruderalerts.config.toast": "Toast popup",
   "intruderalerts.config.glow": "Glow outline",
+  "intruderalerts.config.spawners": "Spawner alerts",
   "intruderalerts.config.hud": "Intruder HUD",
   "intruderalerts.config.telemetry": "Telemetry",
   "intruderalerts.command.history.header": "Sighting history:",

@@ -103,6 +103,11 @@ public class CommandRegistrar {
                                             .executes(ctx -> executeSettingToggle(ctx.getSource(), "glow", settingsManager.toggleGlow()))
                                     )
                             )
+                            .then(literal("spawners")
+                                    .then(literal("toggle")
+                                            .executes(ctx -> executeSettingToggle(ctx.getSource(), "spawners", settingsManager.toggleSpawnerAlerts()))
+                                    )
+                            )
                             .then(literal("hud")
                                     .then(literal("toggle")
                                             .executes(ctx -> executeSettingsHudToggle(ctx.getSource(), settingsManager))
@@ -379,7 +384,7 @@ public class CommandRegistrar {
         return 1;
     }
 
-    /** Reports the new state of the chat, toast or glow setting. */
+    /** Reports the new state of the chat, toast, glow or spawners setting. */
     private static int executeSettingToggle(FabricClientCommandSource source, String setting, boolean enabled) {
         record("settings." + setting + ".toggle", source);
         source.sendFeedback(Component.empty()

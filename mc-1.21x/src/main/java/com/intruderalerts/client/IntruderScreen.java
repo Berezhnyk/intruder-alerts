@@ -33,7 +33,7 @@ public class IntruderScreen extends ScreenCompat.KeyClosableScreen {
     private static final int SETTING_WIDTH = 200;
     private static final int COLUMN_GAP = 4;
     private static final int VOLUME_STEP = 25;
-    private static final int ROW_SPACING = 24;
+    private static final int ROW_SPACING = 22;
     private static final int TABS_Y = 24;
     private static final int CONTENT_Y = 52;
 
@@ -130,13 +130,13 @@ public class IntruderScreen extends ScreenCompat.KeyClosableScreen {
         TelemetryManager telemetry = IntruderAlertsClient.getTelemetryManager();
 
         addToggle(left, y, columnWidth, "alerts", IntruderAlertsClient.isEnabled(), IntruderAlertsClient::setEnabled);
-        addToggle(right, y, columnWidth, "hud", settings.isHudEnabled(), settings::setHudEnabled);
+        addToggle(right, y, columnWidth, "spawners", settings.isSpawnerAlertsEnabled(), settings::setSpawnerAlertsEnabled);
         y += ROW_SPACING;
         addToggle(left, y, columnWidth, "chat", settings.isChatEnabled(), settings::setChatEnabled);
         addToggle(right, y, columnWidth, "toast", settings.isToastEnabled(), settings::setToastEnabled);
         y += ROW_SPACING;
         addToggle(left, y, columnWidth, "glow", settings.isGlowEnabled(), settings::setGlowEnabled);
-        addToggle(right, y, columnWidth, "telemetry", telemetry.isEnabled(), telemetry::setEnabled);
+        addToggle(right, y, columnWidth, "hud", settings.isHudEnabled(), settings::setHudEnabled);
         y += ROW_SPACING;
         addToggle(left, y, columnWidth, "sound", settings.isSoundEnabled(), settings::setSoundEnabled);
         addDrawableChild(ButtonWidget.builder(volumeLabel(settings), button -> {
@@ -158,6 +158,8 @@ public class IntruderScreen extends ScreenCompat.KeyClosableScreen {
             button.setMessage(soundLabel(settings));
             IntruderAlertsClient.getAlertManager().playAlertSound();
         }).dimensions(left, y, columnWidth * 2 + COLUMN_GAP, BUTTON_HEIGHT).build());
+        y += ROW_SPACING;
+        addToggle(left, y, columnWidth * 2 + COLUMN_GAP, "telemetry", telemetry.isEnabled(), telemetry::setEnabled);
 
         addDrawableChild(ButtonWidget.builder(ScreenTexts.DONE, button -> close())
                 .dimensions(this.width / 2 - SETTING_WIDTH / 2, this.height - 28, SETTING_WIDTH, BUTTON_HEIGHT)
@@ -275,7 +277,7 @@ public class IntruderScreen extends ScreenCompat.KeyClosableScreen {
             context.drawCenteredTextWithShadow(this.textRenderer, empty.copy().formatted(Formatting.GRAY),
                     this.width / 2, historyList.getY() + 20, 0xFFFFFFFF);
         } else if (tab == Tab.SETTINGS) {
-            int y = CONTENT_Y + 4 + ROW_SPACING * 5 + 4;
+            int y = CONTENT_Y + 4 + ROW_SPACING * 6 + 2;
             context.drawCenteredTextWithShadow(this.textRenderer,
                     Text.translatable("intruderalerts.screen.settings.key_hint",
                                     IntruderAlertsClient.getOpenKey().getBoundKeyLocalizedText().copy().formatted(Formatting.YELLOW))
